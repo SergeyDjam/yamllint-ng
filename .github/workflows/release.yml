@@ -16,8 +16,13 @@ env:
   PCRE2_SYS_STATIC: "1"
 
 jobs:
+  checks:
+    name: CI checks
+    uses: ./.github/workflows/ci.yml
+
   build:
     name: Build ${{ matrix.artifact }}
+    needs: checks
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -57,9 +57,22 @@ docker run --rm -v "$PWD:/work" -w /work \
 
 Если `GITEA_REGISTRY` не задан, публикация идёт только в GHCR.
 
+## CI
+
+`.github/workflows/ci.yml` запускается на push в `main`/`master`, на pull request и вручную:
+
+- `cargo fmt --check`;
+- `cargo clippy -D warnings`;
+- `cargo test` (debug + release);
+- `cargo check` и MSRV 1.100;
+- parity-аудит против yamllint 1.38.0;
+- release-сборка и smoke-тесты бинарника.
+
+Push в `master` запускает только проверки, без релиза и без контейнеров.
+
 ## Release
 
-Тег `v*` запускает `.github/workflows/release.yml`:
+Тег `v*` запускает `.github/workflows/release.yml`. Перед сборкой вызывается тот же CI-workflow, поэтому тег запускает все проверки + релиз:
 
 | Артефакт | Target | libc |
 |---|---|---|

@@ -2,87 +2,37 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  changes:
-    name: Detect CI inputs
-    runs-on: ubuntu-slim
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      rust: ${{ steps.paths.outputs.rust }}
-      format: ${{ steps.paths.outputs.format }}
-      clippy: ${{ steps.paths.outputs.clippy }}
-      test: ${{ steps.paths.outputs.test }}
-      build: ${{ steps.paths.outputs.build }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Match changed files to jobs
-        uses: dorny/paths-filter@v4.0.3
-        id: paths
-        with:
-          base: ${{ github.event_name == 'push' && github.ref || '' }}
-          filters: |
-            production: &production
-              - '.github/workflows/ci.yml'
-              - 'Cargo.{toml,lock}'
-              - '{cli,core}/Cargo.toml'
-              - '.cargo/config{,.toml}'
-              - 'rust-toolchain{,.toml}'
-              - '{cli,core}/build.rs'
-              - '{cli,core}/src/**/*.rs'
-            rust: &rust
-              - *production
-              - '{cli,core}/{tests,examples,benches}/**/*.rs'
-            fixtures: &fixtures
-              - 'tests/fixtures/{valid,invalid}/**/*.{yaml,yml}'
-              - 'tests/fixtures/{valid,invalid}/**/.yamllint'
-            format:
-              - *rust
-              - '{rustfmt,.rustfmt}.toml'
-              - '{cli,core}/{rustfmt,.rustfmt}.toml'
-            clippy:
-              - *rust
-              - '{clippy,.clippy}.toml'
-              - '{cli,core}/{clippy,.clippy}.toml'
-            test:
-              - *rust
-              - *fixtures
-            build:
-              - *production
-              - *fixtures
-              - '.yamllint{,.yml,.yaml}'
-
-  # ===========================================================================
-  # Lint - Check code quality
-  # ===========================================================================
   lint:
     name: Lint
-    needs: changes
-    if: needs.changes.outputs.format == 'true' || needs.changes.outputs.clippy == 'true'
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
 
-      - name: Cache cargo registry
-        if: needs.changes.outputs.clippy == 'true'
+      - name: Cache cargo
         uses: actions/cache@v6.1.0
         with:
           path: |
@@ -94,29 +44,23 @@ jobs:
             ${{ runner.os }}-cargo-lint-
 
       - name: Check formatting
-        if: needs.changes.outputs.format == 'true'
         run: cargo fmt --all -- --check
 
       - name: Run clippy
-        if: needs.changes.outputs.clippy == 'true'
         run: cargo clippy --all-targets --all-features -- -D warnings
 
-  # ===========================================================================
-  # Test - Run all tests
-  # ===========================================================================
   test:
-    name: Test (ubuntu-slim)
-    needs: changes
-    if: needs.changes.outputs.test == 'true'
-    runs-on: ubuntu-slim
-
+    name: Test
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Cache cargo registry
+      - name: Cache cargo
         uses: actions/cache@v6.1.0
         with:
           path: |
@@ -128,27 +72,106 @@ jobs:
             ${{ runner.os }}-cargo-test-
 
       - name: Run tests
-        run: cargo test --all --verbose
+        run: cargo test --workspace --locked --verbose
 
       - name: Run tests (release)
-        run: cargo test --all --release
+        run: cargo test --workspace --locked --release
 
-  # ===========================================================================
-  # Build - Build and verify binary
-  # ===========================================================================
-  build:
-    name: Build (ubuntu-slim)
-    runs-on: ubuntu-slim
-    needs: [changes, lint, test]
-    if: ${{ !cancelled() && !failure() && needs.changes.outputs.build == 'true' }}
-
+  check:
+    name: Check
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Cache cargo registry
+      - name: Cache cargo
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-check-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-check-
+
+      - name: Run cargo check
+        run: cargo check --workspace --all-targets --all-features --locked
+
+  msrv:
+    name: MSRV (1.100)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust 1.100
+        uses: dtolnay/rust-toolchain@1.100
+
+      - name: Cache cargo
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-msrv-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-msrv-
+
+      - name: Check MSRV
+        run: cargo check --workspace --all-targets --locked
+
+  parity:
+    name: yamllint 1.38.0 parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python -m pip install pyyaml pathspec
+
+      - name: Checkout yamllint 1.38.0
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: adrienverge/yamllint
+          ref: v1.38.0
+          path: yamllint-upstream
+
+      - name: Build yamllint-ng
+        run: cargo build --release --locked
+
+      - name: Run parity audit
+        run: python tests/audit_yamllint.py target/release/yamllint yamllint-upstream
+
+  build:
+    name: Build and smoke test
+    needs: [lint, test, check, msrv, parity]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
         uses: actions/cache@v6.1.0
         with:
           path: |
@@ -160,7 +183,7 @@ jobs:
             ${{ runner.os }}-cargo-build-
 
       - name: Build release
-        run: cargo build --release
+        run: cargo build --release --locked
 
       - name: Test binary version
         run: ./target/release/yamllint --version
@@ -175,59 +198,3 @@ jobs:
 
           echo "=== Testing invalid fixtures (should fail) ==="
           ! ./target/release/yamllint tests/fixtures/invalid/
-
-  # ===========================================================================
-  # Check - Fast check without full build
-  # ===========================================================================
-  check:
-    name: Check
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-slim
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache cargo registry
-        uses: actions/cache@v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: ${{ runner.os }}-cargo-check-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-check-
-
-      - name: Run cargo check
-        run: cargo check --all-targets --all-features
-
-  # ===========================================================================
-  # MSRV - Minimum Supported Rust Version check
-  # ===========================================================================
-  msrv:
-    name: MSRV (1.100)
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-slim
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - name: Install Rust 1.100
-        uses: dtolnay/rust-toolchain@1.100
-
-      - name: Cache cargo registry
-        uses: actions/cache@v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: ${{ runner.os }}-cargo-msrv-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-msrv-
-
-      - name: Check MSRV
-        run: cargo check --all-targets
