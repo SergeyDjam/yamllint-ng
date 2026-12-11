@@ -4,7 +4,7 @@ use std::process::{Command, Output};
 
 fn lint(preset: &str, args: &[&str], files: &[&str]) -> Output {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures");
-    Command::new(env!("CARGO_BIN_EXE_yamllint"))
+    Command::new(env!("CARGO_BIN_EXE_yamllint-ng"))
         .args(["--format", "json", "--preset", preset, "--jobs", "2"])
         .args(args)
         .args(files.iter().map(|file| fixtures.join(file)))

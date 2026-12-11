@@ -4,7 +4,7 @@
 Решение: **берём `hiromaily/yaml-lint-rs` 0.4.0 (MIT) за базу `yamllint-ng`**, доводим до полного CLI/config/IO-контракта Python yamllint 1.38.0.
 
 > **Статус 0.4.1 (2026-12-11).** P0-1 исправлен: 0 паник на 2428 реальных YAML,
-> регрессионный тест добавлен, бинарник переименован в `yamllint`, release CI
+> регрессионный тест добавлен, бинарник переименован в `yamllint-ng`, release CI
 > собирает Linux x86_64/aarch64/riscv64 glibc+musl. Все шесть целей собраны
 > через cross + rust-musl-cross, добавлен scratch-образ и публикация
 > в GHCR/Gitea/Forgejo. Остальные P0 из этого аудита ещё в работе.
@@ -380,7 +380,7 @@ cd yaml-lint-rs
 cargo build --release
 
 # Официальный аудит
-python3 tests/audit_yamllint.py target/release/yamllint /path/to/yamllint-v1.38.0
+python3 tests/audit_yamllint.py target/release/yamllint-ng /path/to/yamllint-v1.38.0
 
 # Паники
 python3 all_panics.py   # 43/2410

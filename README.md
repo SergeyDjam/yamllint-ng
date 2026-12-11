@@ -2,7 +2,7 @@
 
 Rust-реализация YAML-линтера, поведенчески совместимая с Python `yamllint` 1.38.0.
 
-База: форк [`hiromaily/yaml-lint-rs`](https://github.com/hiromaily/yaml-lint-rs) 0.4.0 (MIT, commit `b31d4c3`). Бинарник называется `yamllint`; `-v`, `-V` и `--version` печатают версию.
+База: форк [`hiromaily/yaml-lint-rs`](https://github.com/hiromaily/yaml-lint-rs) 0.4.0 (MIT, commit `b31d4c3`). Основной бинарник — `yamllint-ng`; `-v`, `-V` и `--version` печатают версию. В release-архивах есть symlink `yamllint` для совместимости.
 
 ## Статус
 
@@ -20,8 +20,8 @@ Rust-реализация YAML-линтера, поведенчески совм
 
 ```bash
 cargo build --release
-./target/release/yamllint -V
-./target/release/yamllint config.yaml
+./target/release/yamllint-ng -V
+./target/release/yamllint-ng config.yaml
 ```
 
 Требуется Rust 1.100+. Для кросс-сборок используются `cross-rs` (glibc) и `rust-musl-cross` (static musl).
@@ -84,6 +84,7 @@ Push в `master` запускает только проверки, без рел
 | `linux-riscv64-musl-static` | `riscv64gc-unknown-linux-musl` | static musl |
 
 Артефакты: `yamllint-<version>-<artifact>.tar.gz` + `.sha256`.  
+Внутри архива: бинарник `yamllint-ng` и symlink’и `yamllint`, `yaml-lint`.  
 Контейнеры: `linux/amd64`, `linux/arm64`, `linux/riscv64`.
 
 ## Документы
@@ -101,7 +102,7 @@ Push в `master` запускает только проверки, без рел
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --workspace
-python3 tests/audit_yamllint.py target/release/yamllint /path/to/yamllint-v1.38.0
+python3 tests/audit_yamllint.py target/release/yamllint-ng /path/to/yamllint-v1.38.0
 ```
 
 Регрессия на панику: `core/tests/directive_regressions.rs` и fixture

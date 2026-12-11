@@ -26,7 +26,7 @@ pub enum ColorMode {
 }
 
 #[derive(Parser)]
-#[command(name = "yamllint")]
+#[command(name = "yamllint-ng")]
 #[command(version = env!("CARGO_PKG_VERSION"), disable_version_flag = true)]
 #[command(about = "A fast YAML linter written in Rust", long_about = None)]
 struct Cli {

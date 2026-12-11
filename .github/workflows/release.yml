@@ -12,7 +12,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  BIN_NAME: yamllint
+  BIN_NAME: yamllint-ng
   PCRE2_SYS_STATIC: "1"
 
 jobs:
@@ -142,7 +142,7 @@ jobs:
           mkdir -p "$OUT"
           BIN="$(find target -type f -path "*/release/${BIN_NAME}" ! -path "target/release/${BIN_NAME}" | head -n1)"
           cp "$BIN" "$OUT/${BIN_NAME}"
-          ln -sf "${BIN_NAME}" "$OUT/yamllint-ng"
+          ln -sf "${BIN_NAME}" "$OUT/yamllint"
           ln -sf "${BIN_NAME}" "$OUT/yaml-lint"
           cp LICENSE NOTICE README.md UPSTREAM.md "$OUT/"
           tar -C "$OUT" -czf "yamllint-${VERSION}-${ARTIFACT}.tar.gz" .
@@ -223,7 +223,7 @@ jobs:
             local arch="$1" artifact="$2"
             tar -xzf artifacts/yamllint-${artifact}/yamllint-*-${artifact}.tar.gz \
               -C "docker-context/${arch}"
-            test -x "docker-context/${arch}/yamllint"
+            test -x "docker-context/${arch}/yamllint-ng"
           }
           extract amd64 linux-x86_64-musl-static
           extract arm64 linux-aarch64-musl-static

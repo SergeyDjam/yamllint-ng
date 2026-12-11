@@ -157,7 +157,7 @@ jobs:
         run: cargo build --release --locked
 
       - name: Run parity audit
-        run: python tests/audit_yamllint.py target/release/yamllint yamllint-upstream
+        run: python tests/audit_yamllint.py target/release/yamllint-ng yamllint-upstream
 
   build:
     name: Build and smoke test
@@ -186,15 +186,15 @@ jobs:
         run: cargo build --release --locked
 
       - name: Test binary version
-        run: ./target/release/yamllint --version
+        run: ./target/release/yamllint-ng --version
 
       - name: Test binary help
-        run: ./target/release/yamllint --help
+        run: ./target/release/yamllint-ng --help
 
       - name: Validate fixtures
         run: |
           echo "=== Testing valid fixtures ==="
-          ./target/release/yamllint tests/fixtures/valid/
+          ./target/release/yamllint-ng tests/fixtures/valid/
 
           echo "=== Testing invalid fixtures (should fail) ==="
-          ! ./target/release/yamllint tests/fixtures/invalid/
+          ! ./target/release/yamllint-ng tests/fixtures/invalid/

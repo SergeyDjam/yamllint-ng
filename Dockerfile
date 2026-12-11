@@ -5,9 +5,9 @@
 # The build context is prepared by .github/workflows/release.yml:
 #
 #   docker-context/
-#   ├── amd64/yamllint
-#   ├── arm64/yamllint
-#   ├── riscv64/yamllint
+#   ├── amd64/yamllint-ng
+#   ├── arm64/yamllint-ng
+#   ├── riscv64/yamllint-ng
 #   ├── Dockerfile
 #   ├── LICENSE
 #   └── README.md
@@ -19,7 +19,7 @@ FROM scratch
 
 ARG TARGETARCH
 
-COPY ${TARGETARCH}/yamllint /usr/local/bin/yamllint
+COPY ${TARGETARCH}/yamllint-ng /usr/local/bin/yamllint-ng
 COPY LICENSE /licenses/LICENSE
 COPY NOTICE /licenses/NOTICE
 COPY README.md /README.md
@@ -29,5 +29,5 @@ COPY UPSTREAM.md /UPSTREAM.md
 # a writable root filesystem. This avoids permission surprises with bind mounts.
 WORKDIR /work
 
-ENTRYPOINT ["/usr/local/bin/yamllint"]
+ENTRYPOINT ["/usr/local/bin/yamllint-ng"]
 CMD ["--help"]

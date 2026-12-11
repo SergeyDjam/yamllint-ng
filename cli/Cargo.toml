@@ -12,7 +12,7 @@ keywords = ["yaml", "linter", "lint", "cli", "devtools"]
 categories = ["development-tools", "command-line-utilities"]
 
 [[bin]]
-name = "yamllint"
+name = "yamllint-ng"
 path = "src/main.rs"
 
 [dependencies]

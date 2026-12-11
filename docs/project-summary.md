@@ -38,7 +38,7 @@ Install Rust 1.100 or later from [rustup.rs](https://rustup.rs/), then run these
 ```bash
 cargo build --release
 cargo test --workspace
-./target/release/yamllint examples/sample.yaml
+./target/release/yamllint-ng examples/sample.yaml
 ```
 
 ## Usage Examples

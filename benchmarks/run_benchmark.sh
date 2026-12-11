@@ -24,7 +24,7 @@ fi
 echo "Building yaml-lint-rs in release mode..."
 cd "$PROJECT_ROOT"
 cargo build --release --quiet
-YAML_LINT_RS="$PROJECT_ROOT/target/release/yamllint"
+YAML_LINT_RS="$PROJECT_ROOT/target/release/yamllint-ng"
 
 if [ ! -f "$YAML_LINT_RS" ]; then
     echo "Error: yamllint binary not found at $YAML_LINT_RS"

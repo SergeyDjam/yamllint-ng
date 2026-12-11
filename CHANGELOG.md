@@ -26,7 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Binary renamed to `yamllint`; `-v`, `-V` and `--version` print the version.
+- Binary renamed to `yamllint-ng`; `-v`, `-V` and `--version` print the version.
+  Release archives also contain `yamllint` and `yaml-lint` symlinks.
 - Release workflow builds Linux x86_64/aarch64/riscv64 for glibc and static musl.
 - Added scratch-based Docker image and GHCR/Gitea/Forgejo publishing.
 

@@ -31,7 +31,7 @@ cd .. && cargo build --release && cd benchmarks
 
 # Run individual benchmark
 hyperfine --warmup 3 \
-  "../target/release/yamllint files/large.yaml" \
+  "../target/release/yamllint-ng files/large.yaml" \
   "yamllint files/large.yaml"
 ```
 

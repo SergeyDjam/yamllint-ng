@@ -1,6 +1,6 @@
 # Run Your First Lint
 
-Get started with yamllint-rs in 5 minutes.
+Get started with yamllint-ng in 5 minutes.
 
 ## 1. Install Rust (if not already installed)
 
@@ -9,15 +9,15 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source $HOME/.cargo/env
 ```
 
-## 2. Build yamllint-rs
+## 2. Build yamllint-ng
 
 ```bash
-cd yamllint-rs
+cd yamllint-ng
 
 # Build the project
 cargo build --release
 
-# The binary is at: ./target/release/yamllint
+# The binary is at: ./target/release/yamllint-ng
 ```
 
 ## 3. Run Your First Lint
@@ -32,7 +32,7 @@ key: duplicate
 EOF
 
 # Run the linter
-./target/release/yamllint test.yaml
+./target/release/yamllint-ng test.yaml
 ```
 
 You should see output like:
@@ -67,13 +67,13 @@ EOF
 
 ```bash
 # Standard output (default)
-./target/release/yamllint test.yaml
+./target/release/yamllint-ng test.yaml
 
 # Colored output (errors in red, warnings in yellow)
-./target/release/yamllint -f colored test.yaml
+./target/release/yamllint-ng -f colored test.yaml
 
 # Parsable output (for editors and CI)
-./target/release/yamllint -f parsable test.yaml
+./target/release/yamllint-ng -f parsable test.yaml
 # Output: test.yaml:2:8: [error] too many spaces before colon...
 ```
 
@@ -81,17 +81,17 @@ EOF
 
 ```bash
 # Lint all YAML files in current directory
-./target/release/yamllint .
+./target/release/yamllint-ng .
 
 # Lint a specific directory
-./target/release/yamllint src/
+./target/release/yamllint-ng src/
 ```
 
 ## 7. Use in CI/CD
 
 ```bash
 # Fail on errors
-./target/release/yamllint src/
+./target/release/yamllint-ng src/
 exit_code=$?
 if [ $exit_code -ne 0 ]; then
     echo "Linting failed!"
@@ -99,7 +99,7 @@ if [ $exit_code -ne 0 ]; then
 fi
 
 # Fail on errors AND warnings
-./target/release/yamllint --strict src/
+./target/release/yamllint-ng --strict src/
 ```
 
 ## 8. Install Globally (Optional)
@@ -108,7 +108,7 @@ fi
 cargo install --path cli
 
 # Now you can use it from anywhere
-yamllint ~/projects/my-app/config.yaml
+yamllint-ng ~/projects/my-app/config.yaml
 ```
 
 ## Common Use Cases
@@ -117,14 +117,14 @@ yamllint ~/projects/my-app/config.yaml
 
 ```bash
 # Use relaxed preset (warnings instead of errors)
-./target/release/yamllint -d relaxed file.yaml
+./target/release/yamllint-ng -d relaxed file.yaml
 ```
 
 ### List Files Without Linting
 
 ```bash
 # See what files would be linted
-./target/release/yamllint --list-files src/
+./target/release/yamllint-ng --list-files src/
 ```
 
 ### Disable Specific Rules
@@ -182,10 +182,10 @@ file.yaml
 
 ```bash
 # Show help
-./target/release/yamllint --help
+./target/release/yamllint-ng --help
 
 # Show version
-./target/release/yamllint --version
+./target/release/yamllint-ng --version
 ```
 
 ## Troubleshooting

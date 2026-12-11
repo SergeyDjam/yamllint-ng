@@ -6,7 +6,7 @@
 
 > **Решение 2026-12-11.** Вариант B принят: `yamllint-ng` строится как форк `hiromaily/yaml-lint-rs` 0.4.0 (MIT, commit `b31d4c3`). Детальный аудит базы, найденные ошибки и план доведения — в [`BASELINE-AUDIT.md`](BASELINE-AUDIT.md).
 >
-> **Статус 0.4.1.** Паника `directives.rs:96` исправлена; 0 паник на 2428 реальных YAML; бинарник — `yamllint`; release CI собирает Linux x86_64/aarch64/riscv64 glibc+musl; добавлен scratch-образ и публикация в GHCR/Gitea/Forgejo.
+> **Статус 0.4.1.** Паника `directives.rs:96` исправлена; 0 паник на 2428 реальных YAML; бинарник — `yamllint-ng`; release CI собирает Linux x86_64/aarch64/riscv64 glibc+musl; добавлен scratch-образ и публикация в GHCR/Gitea/Forgejo.
 
 ---
 

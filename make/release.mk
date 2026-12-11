@@ -3,7 +3,7 @@
 # ==============================================================================
 
 # Project metadata
-PROJECT_NAME := yamllint
+PROJECT_NAME := yamllint-ng
 VERSION := $(shell grep '^version = ' Cargo.toml | head -1 | sed 's/version = "\(.*\)"/\1/')
 RELEASE_DIR := target/release
 DIST_DIR := dist
