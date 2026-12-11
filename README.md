@@ -59,7 +59,7 @@ docker run --rm -v "$PWD:/work" -w /work \
 
 ## CI
 
-`.github/workflows/ci.yml` запускается на push в `main`/`master`, на pull request и вручную:
+`.github/workflows/ci.yml` запускается на push в любую ветку (включая `main` и `master`), на pull request и вручную:
 
 - `cargo fmt --check`;
 - `cargo clippy -D warnings`;
@@ -68,7 +68,7 @@ docker run --rm -v "$PWD:/work" -w /work \
 - parity-аудит против yamllint 1.38.0;
 - release-сборка и smoke-тесты бинарника.
 
-Push в `master` запускает только проверки, без релиза и без контейнеров.
+Push в ветку запускает только проверки, без релиза и без контейнеров.
 
 ## Release
 

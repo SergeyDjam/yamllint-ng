@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    # Any branch, but not tags: tags are handled by release.yml.
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
   workflow_call:
