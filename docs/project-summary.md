@@ -1,12 +1,12 @@
-# Project Summary: yaml-lint-rs
+# Project Summary: yamllint-rs
 
 ## Overview
 
-**yaml-lint-rs** is an extensible YAML linter written in Rust and inspired by Python yamllint. It provides 13 lint rules, configurable presets, parallel file linting, and auto-fix for common formatting issues.
+**yamllint-rs** is an extensible YAML linter written in Rust and inspired by Python yamllint. It provides all 23 yamllint rules, configurable presets, parallel file linting, and auto-fix for common formatting issues.
 
 ## Project Statistics
 
-- **Workspace version** 0.2.0
+- **Workspace version** 0.4.1
 - **Language** Rust (Edition 2024)
 - **Minimum Rust version** 1.100, checked in CI
 - **Architecture** Cargo workspace with two crates
@@ -17,17 +17,15 @@ See [Cargo.toml](../Cargo.toml) for the workspace settings and [CI](../.github/w
 
 ## Architecture
 
-- [yaml-lint-core](../core/src/lib.rs) provides the reusable linter, configuration, rule registry, diagnostics, auto-fix, and output formatters.
-- [yaml-lint](../cli/src/main.rs) handles command-line arguments, file discovery, parallel execution, and exit codes.
+- [yamllint-core](../core/src/lib.rs) provides the reusable linter, configuration, rule registry, diagnostics, auto-fix, and output formatters.
+- [yamllint](../cli/src/main.rs) handles command-line arguments, file discovery, parallel execution, and exit codes.
 - Integration tests live in [core/tests](../core/tests), and YAML fixtures live in [tests/fixtures](../tests/fixtures).
 
 ## Implemented Features
 
 The [default rule registry](../core/src/rules/mod.rs) includes:
 
-- `trailing-spaces`, `line-length`, `document-start`, `colons`, `key-duplicates`, and `indentation`
-- `new-line-at-end-of-file`, `empty-lines`, `hyphens`, `comments`, and `truthy`
-- `braces` and `brackets`
+- All 23 yamllint rules, including `indentation`, `quoted-strings`, `truthy`, `key-ordering`, `anchors`, `octal-values`, and `float-values`
 
 The CLI supports recursive linting of YAML files, parallel execution with `--jobs`, and standard, colored, parsable, and JSON output. Use `--fix` to correct trailing spaces, a missing final newline, or excess blank lines. Use `--dry-run` to preview those fixes.
 
@@ -40,17 +38,17 @@ Install Rust 1.100 or later from [rustup.rs](https://rustup.rs/), then run these
 ```bash
 cargo build --release
 cargo test --workspace
-./target/release/yaml-lint examples/sample.yaml
+./target/release/yamllint examples/sample.yaml
 ```
 
 ## Usage Examples
 
 ```bash
-yaml-lint file.yaml
-yaml-lint -c .yamllint src/
-yaml-lint -f parsable file.yaml
-yaml-lint --strict file.yaml
-yaml-lint --dry-run file.yaml
+yamllint file.yaml
+yamllint -c .yamllint src/
+yamllint -f parsable file.yaml
+yamllint --strict file.yaml
+yamllint --dry-run file.yaml
 ```
 
 ### Library Usage

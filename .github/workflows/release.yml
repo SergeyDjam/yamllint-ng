@@ -4,232 +4,289 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
 
 env:
   CARGO_TERM_COLOR: always
+  BIN_NAME: yamllint
+  PCRE2_SYS_STATIC: "1"
 
 jobs:
   build:
-    name: Build ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
+    name: Build ${{ matrix.artifact }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          # macOS
-          - target: x86_64-apple-darwin
-            os: macos-latest
-            archive: tar.gz
-          - target: aarch64-apple-darwin
-            os: macos-latest
-            archive: tar.gz
-          # Linux
+          # glibc builds use cross-rs container images.
           - target: x86_64-unknown-linux-gnu
-            os: ubuntu-slim
-            archive: tar.gz
+            builder: cross
+            artifact: linux-x86_64-gnu
           - target: aarch64-unknown-linux-gnu
-            os: ubuntu-slim
-            archive: tar.gz
+            builder: cross
+            artifact: linux-aarch64-gnu
+          - target: riscv64gc-unknown-linux-gnu
+            builder: cross
+            artifact: linux-riscv64-gnu
+
+          # musl builds use static musl-cross images, suitable for `FROM scratch`.
+          - target: x86_64-unknown-linux-musl
+            builder: musl-cross
+            musl_image: x86_64-musl
+            artifact: linux-x86_64-musl-static
+          - target: aarch64-unknown-linux-musl
+            builder: musl-cross
+            musl_image: aarch64-musl
+            artifact: linux-aarch64-musl-static
+          - target: riscv64gc-unknown-linux-musl
+            builder: musl-cross
+            musl_image: riscv64gc-musl
+            artifact: linux-riscv64-musl-static
 
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
+          components: llvm-tools-preview
 
-      - name: Install cross-compilation tools
-        if: matrix.target == 'aarch64-unknown-linux-gnu'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Install cross
+        if: matrix.builder == 'cross'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
 
-      - name: Build
-        env:
-          PCRE2_SYS_STATIC: "1"
+      - name: Cache cargo
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-release-${{ matrix.target }}-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-release-${{ matrix.target }}-
+
+      - name: Build (cross)
+        if: matrix.builder == 'cross'
+        run: cross build --release --locked --target "${{ matrix.target }}"
+
+      - name: Build (musl-cross container)
+        if: matrix.builder == 'musl-cross'
         run: |
-          if [ "${{ matrix.target }}" = "aarch64-unknown-linux-gnu" ]; then
-            export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+          docker run --rm \
+            -v "$PWD":/home/rust/src \
+            -w /home/rust/src \
+            -e PCRE2_SYS_STATIC=1 \
+            "ghcr.io/rust-cross/rust-musl-cross:${{ matrix.musl_image }}" \
+            cargo build --release --locked --target "${{ matrix.target }}"
+
+      - name: Fix musl target ownership
+        if: matrix.builder == 'musl-cross'
+        run: sudo chown -R "$(id -u):$(id -g)" target
+
+      - name: Verify binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          BIN="$(find target -type f -path "*/release/${BIN_NAME}" ! -path "target/release/${BIN_NAME}" | head -n1)"
+          test -n "$BIN"
+          test -x "$BIN"
+          file "$BIN"
+          if [[ "${MATRIX_TARGET}" == x86_64-* ]]; then
+            "$BIN" --version
           fi
-          cargo build --release --target ${{ matrix.target }}
+
+          if [[ "${ARTIFACT}" == *musl-static ]]; then
+            if file "$BIN" | grep -qi 'dynamically linked'; then
+              echo "::error::${ARTIFACT} is not statically linked"
+              exit 1
+            fi
+          fi
+        env:
+          MATRIX_TARGET: ${{ matrix.target }}
+          ARTIFACT: ${{ matrix.artifact }}
+
+      - name: Strip binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          HOST="$(rustc -vV | sed -n 's/^host: //p')"
+          STRIP="$(rustc --print sysroot)/lib/rustlib/${HOST}/bin/llvm-strip"
+          BIN="$(find target -type f -path "*/release/${BIN_NAME}" ! -path "target/release/${BIN_NAME}" | head -n1)"
+          "$STRIP" --strip-all "$BIN"
 
       - name: Package
         shell: bash
+        env:
+          VERSION: ${{ github.ref_name }}
+          ARTIFACT: ${{ matrix.artifact }}
         run: |
-          cd target/${{ matrix.target }}/release
-
-          if [ "${{ matrix.os }}" = "windows-latest" ]; then
-            7z a ../../../yaml-lint-${{ matrix.target }}.zip yaml-lint.exe
-          else
-            tar czvf ../../../yaml-lint-${{ matrix.target }}.tar.gz yaml-lint
-          fi
-
-          cd ../../..
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          OUT="dist/${ARTIFACT}"
+          mkdir -p "$OUT"
+          BIN="$(find target -type f -path "*/release/${BIN_NAME}" ! -path "target/release/${BIN_NAME}" | head -n1)"
+          cp "$BIN" "$OUT/${BIN_NAME}"
+          ln -sf "${BIN_NAME}" "$OUT/yamllint-ng"
+          ln -sf "${BIN_NAME}" "$OUT/yaml-lint"
+          cp LICENSE NOTICE README.md UPSTREAM.md "$OUT/"
+          tar -C "$OUT" -czf "yamllint-${VERSION}-${ARTIFACT}.tar.gz" .
+          sha256sum "yamllint-${VERSION}-${ARTIFACT}.tar.gz" > "yamllint-${VERSION}-${ARTIFACT}.tar.gz.sha256"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: yaml-lint-${{ matrix.target }}
-          path: yaml-lint-${{ matrix.target }}.${{ matrix.archive }}
+          name: yamllint-${{ matrix.artifact }}
+          path: |
+            yamllint-*.tar.gz
+            yamllint-*.tar.gz.sha256
+          if-no-files-found: error
 
   release:
-    name: Create Release
+    name: GitHub Release
     needs: build
-    runs-on: ubuntu-slim
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Download all artifacts
+      - name: Download artifacts
         uses: actions/download-artifact@v8.0.2
         with:
           path: artifacts
 
       - name: Create checksums
+        shell: bash
         run: |
+          set -euo pipefail
           cd artifacts
-          for dir in */; do
-            cd "$dir"
-            for file in *; do
-              sha256sum "$file" >> ../checksums.txt
-            done
-            cd ..
-          done
+          find . -type f -name '*.tar.gz' -print0 | sort -z | xargs -0 sha256sum > ../checksums.txt
+          cat ../checksums.txt
 
-      - name: Create Release
+      - name: Publish GitHub release
         uses: softprops/action-gh-release@v3.0.4
         with:
           files: |
             artifacts/**/*.tar.gz
-            artifacts/**/*.zip
-            artifacts/checksums.txt
+            artifacts/**/*.sha256
+            checksums.txt
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  update-homebrew:
-    name: Update Homebrew Formula
-    needs: release
+  docker:
+    name: Container (ghcr.io + Gitea/Forgejo)
+    needs: build
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
-
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GITEA_REGISTRY: ${{ secrets.GITEA_REGISTRY }}
     steps:
-      - name: Checkout homebrew-tap
-        uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
-          repository: hiromaily/homebrew-tap
-          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          path: homebrew-tap
+          persist-credentials: false
 
-      - name: Download release assets and calculate checksums
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ github.ref_name }}
-        run: |
-          # Remove 'v' prefix for version number
-          VERSION_NUM="${VERSION#v}"
-          
-          # Download all release assets
-          mkdir -p assets
-          cd assets
-          
-          for target in x86_64-apple-darwin aarch64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
-            echo "Downloading yaml-lint-${target}.tar.gz..."
-            gh release download "${VERSION}" \
-              --repo hiromaily/yaml-lint-rs \
-              --pattern "yaml-lint-${target}.tar.gz" || echo "Failed to download ${target}"
-          done
-          
-          # Calculate SHA256 checksums
-          echo "Calculating checksums..."
-          SHA256_X86_64_DARWIN=$(sha256sum yaml-lint-x86_64-apple-darwin.tar.gz | cut -d' ' -f1)
-          SHA256_AARCH64_DARWIN=$(sha256sum yaml-lint-aarch64-apple-darwin.tar.gz | cut -d' ' -f1)
-          SHA256_X86_64_LINUX=$(sha256sum yaml-lint-x86_64-unknown-linux-gnu.tar.gz | cut -d' ' -f1)
-          SHA256_AARCH64_LINUX=$(sha256sum yaml-lint-aarch64-unknown-linux-gnu.tar.gz | cut -d' ' -f1)
-          
-          echo "SHA256_X86_64_DARWIN=${SHA256_X86_64_DARWIN}" >> $GITHUB_ENV
-          echo "SHA256_AARCH64_DARWIN=${SHA256_AARCH64_DARWIN}" >> $GITHUB_ENV
-          echo "SHA256_X86_64_LINUX=${SHA256_X86_64_LINUX}" >> $GITHUB_ENV
-          echo "SHA256_AARCH64_LINUX=${SHA256_AARCH64_LINUX}" >> $GITHUB_ENV
-          echo "VERSION_NUM=${VERSION_NUM}" >> $GITHUB_ENV
+      - name: Download musl artifacts
+        uses: actions/download-artifact@v8.0.2
+        with:
+          path: artifacts
 
-      - name: Update formula
+      - name: Prepare Docker context
+        shell: bash
         run: |
-          cd homebrew-tap
-          
-          cat > Formula/yaml-lint.rb << 'FORMULA_EOF'
-          # typed: false
-          # frozen_string_literal: true
-          
-          # Homebrew formula for yaml-lint
-          # Repository: https://github.com/hiromaily/homebrew-tap
-          class YamlLint < Formula
-            desc "A fast YAML linter written in Rust"
-            homepage "https://github.com/hiromaily/yaml-lint-rs"
-            version "VERSION_PLACEHOLDER"
-            license "MIT"
-          
-            on_macos do
-              on_intel do
-                url "https://github.com/hiromaily/yaml-lint-rs/releases/download/v#{version}/yaml-lint-x86_64-apple-darwin.tar.gz"
-                sha256 "SHA256_X86_64_DARWIN_PLACEHOLDER"
-              end
-          
-              on_arm do
-                url "https://github.com/hiromaily/yaml-lint-rs/releases/download/v#{version}/yaml-lint-aarch64-apple-darwin.tar.gz"
-                sha256 "SHA256_AARCH64_DARWIN_PLACEHOLDER"
-              end
-            end
-          
-            on_linux do
-              on_intel do
-                url "https://github.com/hiromaily/yaml-lint-rs/releases/download/v#{version}/yaml-lint-x86_64-unknown-linux-gnu.tar.gz"
-                sha256 "SHA256_X86_64_LINUX_PLACEHOLDER"
-              end
-          
-              on_arm do
-                url "https://github.com/hiromaily/yaml-lint-rs/releases/download/v#{version}/yaml-lint-aarch64-unknown-linux-gnu.tar.gz"
-                sha256 "SHA256_AARCH64_LINUX_PLACEHOLDER"
-              end
-            end
-          
-            def install
-              bin.install "yaml-lint"
-            end
-          
-            test do
-              # Create a test YAML file
-              (testpath/"test.yaml").write <<~EOS
-                key: value
-                list:
-                  - item1
-                  - item2
-              EOS
-          
-              # Run yaml-lint and check it exits successfully
-              system "#{bin}/yaml-lint", testpath/"test.yaml"
-            end
-          end
-          FORMULA_EOF
-          
-          # Replace placeholders with actual values
-          sed -i "s/VERSION_PLACEHOLDER/${VERSION_NUM}/g" Formula/yaml-lint.rb
-          sed -i "s/SHA256_X86_64_DARWIN_PLACEHOLDER/${SHA256_X86_64_DARWIN}/g" Formula/yaml-lint.rb
-          sed -i "s/SHA256_AARCH64_DARWIN_PLACEHOLDER/${SHA256_AARCH64_DARWIN}/g" Formula/yaml-lint.rb
-          sed -i "s/SHA256_X86_64_LINUX_PLACEHOLDER/${SHA256_X86_64_LINUX}/g" Formula/yaml-lint.rb
-          sed -i "s/SHA256_AARCH64_LINUX_PLACEHOLDER/${SHA256_AARCH64_LINUX}/g" Formula/yaml-lint.rb
-          
-          echo "Updated formula:"
-          cat Formula/yaml-lint.rb
+          set -euo pipefail
+          rm -rf docker-context
+          mkdir -p docker-context/amd64 docker-context/arm64 docker-context/riscv64
 
-      - name: Commit and push
+          extract() {
+            local arch="$1" artifact="$2"
+            tar -xzf artifacts/yamllint-${artifact}/yamllint-*-${artifact}.tar.gz \
+              -C "docker-context/${arch}"
+            test -x "docker-context/${arch}/yamllint"
+          }
+          extract amd64 linux-x86_64-musl-static
+          extract arm64 linux-aarch64-musl-static
+          extract riscv64 linux-riscv64-musl-static
+
+          cp Dockerfile LICENSE NOTICE README.md UPSTREAM.md docker-context/
+          find docker-context -maxdepth 2 -type f -printf '%p %s bytes\n'
+
+      - name: Set image names and tags
+        id: image
+        shell: bash
         run: |
-          cd homebrew-tap
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Formula/yaml-lint.rb
-          git commit -m "Update yaml-lint to ${VERSION_NUM}"
-          git push
+          set -euo pipefail
+          REPO_LC="$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+          VERSION="${GITHUB_REF_NAME#v}"
+          GITEA_REGISTRY="${GITEA_REGISTRY%/}"
+          GHCR="ghcr.io/${REPO_LC}"
+          TAGS="${GHCR}:${VERSION}"$'\n'"${GHCR}:latest"
+          GITEA=""
+          if [[ -n "${GITEA_REGISTRY}" ]]; then
+            GITEA="${GITEA_REGISTRY}/${REPO_LC}"
+            TAGS="${TAGS}"$'\n'"${GITEA}:${VERSION}"$'\n'"${GITEA}:latest"
+          fi
+          {
+            echo "ghcr=${GHCR}"
+            echo "version=${VERSION}"
+            echo "gitea=${GITEA}"
+            echo "tags<<EOF"
+            printf '%s\n' "${TAGS}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Login to Gitea/Forgejo registry
+        if: ${{ env.GITEA_REGISTRY != '' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.GITEA_REGISTRY }}
+          username: ${{ secrets.GITEA_USERNAME }}
+          password: ${{ secrets.GITEA_TOKEN }}
+
+      - name: Build and push container
+        uses: docker/build-push-action@v6
+        with:
+          context: docker-context
+          file: docker-context/Dockerfile
+          platforms: linux/amd64,linux/arm64,linux/riscv64
+          push: true
+          tags: ${{ steps.image.outputs.tags }}
+          labels: |
+            org.opencontainers.image.title=yamllint-ng
+            org.opencontainers.image.description=Fast, yamllint-compatible YAML linter
+            org.opencontainers.image.url=https://github.com/${{ github.repository }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.image.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT
+          provenance: true
+          sbom: true

@@ -47,7 +47,7 @@ pub enum TScalarStyle {
 /// A location in a yaml document.
 #[derive(Clone, Copy, PartialEq, Debug, Eq)]
 pub struct Marker {
-    /// The index (in bytes) in the input string.
+    /// The character index (0-based) in the input string.
     index: usize,
     /// The line (1-indexed).
     line: usize,
@@ -60,7 +60,7 @@ impl Marker {
         Marker { index, line, col }
     }
 
-    /// Return the index (in bytes) of the marker in the source.
+    /// Return the character index (0-based) of the marker in the source.
     #[must_use]
     pub fn index(&self) -> usize {
         self.index
@@ -1822,8 +1822,11 @@ impl<T: Iterator<Item = char>> Scanner<T> {
             self.buffer.push_back(c).unwrap();
 
             // We need to manually update our position; we haven't called a `skip` function.
-            self.mark.col += line_buffer.len();
-            self.mark.index += line_buffer.len();
+            // `mark.index` and `mark.col` are character-based: using `String::len()` here
+            // counts UTF-8 bytes and makes the marker drift on non-ASCII block scalars.
+            let chars = line_buffer.chars().count();
+            self.mark.col += chars;
+            self.mark.index += chars;
 
             // We can now append our bytes to our `string`.
             string.reserve(line_buffer.len());

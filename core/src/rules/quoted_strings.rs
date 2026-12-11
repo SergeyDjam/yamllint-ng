@@ -186,9 +186,9 @@ impl Rule for QuotedStringsRule {
                 && !self.extra_allowed.matches(value)
                 && can_be_plain(value, flow_depth > 0)
                 && !(*style == DoubleQuoted && check_continuations && {
-                    let start = byte_offsets
-                        .as_ref()
-                        .map_or(mark.index(), |offsets| offsets[mark.index()]);
+                    let start = byte_offsets.as_ref().map_or(mark.index(), |offsets| {
+                        offsets.get(mark.index()).copied().unwrap_or(source.len())
+                    });
                     joins_lines(&source[start..])
                 })
             {

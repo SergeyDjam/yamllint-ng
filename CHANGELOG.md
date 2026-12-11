@@ -14,6 +14,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Watch mode for development.
 - Editor integration (LSP server).
 
+## [0.4.1] - 2026-12-11
+
+### Fixed
+
+- Panic in `directives.rs` on non-ASCII block scalars
+  (`index out of bounds`, 43/2410 real-world files). Scanner markers now use
+  character indexes consistently, and directive/quote offset lookups are
+  defensive.
+- Added a regression test and fixture for the non-ASCII block scalar case.
+
+### Changed
+
+- Binary renamed to `yamllint`; `-v`, `-V` and `--version` print the version.
+- Release workflow builds Linux x86_64/aarch64/riscv64 for glibc and static musl.
+- Added scratch-based Docker image and GHCR/Gitea/Forgejo publishing.
+
 ## [0.4.0] - 2026-11-27
 
 ### Added

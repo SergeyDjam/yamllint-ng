@@ -1,0 +1,13 @@
+yamllint-ng
+===========
+
+This product is a fork of yaml-lint-rs:
+  https://github.com/hiromaily/yaml-lint-rs
+  Copyright (c) Hiroki Yasui
+  Licensed under the MIT License.
+
+The original MIT license text is preserved in LICENSE.
+
+The Python yamllint project (https://github.com/adrienverge/yamllint) is used
+only as a behavioral oracle in tests. Its GPL-3.0 source code and test fixtures
+are not part of the runtime artifacts.

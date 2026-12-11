@@ -1,0 +1,30 @@
+...................................................................................................................................................................ss.............................................................
+----------------------------------------------------------------------
+Ran 226 tests in 21.799s
+
+OK (skipped=2)
+rule	fixtures	rule_locations	all_locations	severity_and_message	cli_errors
+anchors	8	8	8	8	0
+braces	74	74	74	74	0
+brackets	71	71	71	71	0
+colons	39	39	39	39	0
+commas	36	36	36	36	0
+comments	24	24	24	24	0
+comments-indentation	24	24	24	24	0
+document-end	13	13	13	13	0
+document-start	21	21	21	21	0
+empty-lines	32	32	32	32	0
+empty-values	62	62	62	62	0
+float-values	5	5	5	5	0
+hyphens	20	20	20	20	0
+indentation	270	270	270	270	0
+key-duplicates	33	33	33	33	0
+key-ordering	17	17	17	17	0
+line-length	50	50	50	50	0
+new-line-at-end-of-file	9	9	9	9	0
+new-lines	30	30	30	30	0
+octal-values	33	33	33	33	0
+quoted-strings	77	77	77	77	0
+syntax	10	10	10	10	0
+trailing-spaces	12	12	12	12	0
+truthy	18	18	18	18	0

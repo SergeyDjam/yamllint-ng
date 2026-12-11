@@ -1,6 +1,6 @@
 # CLI and Library Guide
 
-Comprehensive guide for using yaml-lint-rs.
+Comprehensive guide for using yamllint-rs.
 
 ## Table of Contents
 
@@ -18,25 +18,25 @@ Comprehensive guide for using yaml-lint-rs.
 
 ### Homebrew (macOS/Linux)
 
-The easiest way to install yaml-lint:
+The easiest way to install yamllint:
 
 ```bash
 brew tap hiromaily/tap
-brew install yaml-lint
+brew install yamllint
 ```
 
 ### From Source
 
 ```bash
 # Clone the repository (or navigate to project directory)
-cd yaml-lint-rs
+cd yamllint-rs
 
 # Build and install
 cargo install --path cli
 
 # Or just build
 cargo build --release
-# Binary at: ./target/release/yaml-lint
+# Binary at: ./target/release/yamllint
 ```
 
 ### System Requirements
@@ -49,19 +49,19 @@ cargo build --release
 ### Lint a Single File
 
 ```bash
-yaml-lint file.yaml
+yamllint file.yaml
 ```
 
 ### Lint Multiple Files
 
 ```bash
-yaml-lint file1.yaml file2.yaml file3.yaml
+yamllint file1.yaml file2.yaml file3.yaml
 ```
 
 ### Lint All YAML Files in a Directory
 
 ```bash
-yaml-lint src/
+yamllint src/
 ```
 
 This recursively finds all `.yaml` and `.yml` files.
@@ -69,7 +69,7 @@ This recursively finds all `.yaml` and `.yml` files.
 ### Lint with Custom Config
 
 ```bash
-yaml-lint -c .yamllint file.yaml
+yamllint -c .yamllint file.yaml
 ```
 
 ## Line-Level Comment Directives
@@ -96,7 +96,7 @@ diagnostics visible.
 
 ### Config File Locations
 
-yaml-lint-rs looks for configuration in these locations (in order):
+yamllint-rs looks for configuration in these locations (in order):
 
 1. File specified with `-c` flag
 2. `.yamllint` in current directory
@@ -210,7 +210,7 @@ See the [rule reference](lint-rules.md#phase-3-rules) for settings and defaults.
 ### Basic Options
 
 ```bash
-yaml-lint [OPTIONS] <FILES>...
+yamllint [OPTIONS] <FILES>...
 ```
 
 ### Options
@@ -230,25 +230,25 @@ yaml-lint [OPTIONS] <FILES>...
 
 ```bash
 # Use specific config
-yaml-lint -c my-config.yml src/
+yamllint -c my-config.yml src/
 
 # Use relaxed preset
-yaml-lint -d relaxed file.yaml
+yamllint -d relaxed file.yaml
 
 # Colored output
-yaml-lint -f colored file.yaml
+yamllint -f colored file.yaml
 
 # Strict mode (warnings cause exit code 2)
-yaml-lint --strict file.yaml
+yamllint --strict file.yaml
 
 # List files without linting
-yaml-lint --list-files src/
+yamllint --list-files src/
 
 # Parallel linting with 4 threads
-yaml-lint -j 4 src/
+yamllint -j 4 src/
 
 # Single-threaded (useful for debugging)
-yaml-lint -j 1 src/
+yamllint -j 1 src/
 ```
 
 ## Output Formats
@@ -271,7 +271,7 @@ Same as standard but with ANSI colors:
 - Dimmed rule names
 
 ```bash
-yaml-lint -f colored file.yaml
+yamllint -f colored file.yaml
 ```
 
 ### parsable
@@ -284,13 +284,13 @@ test.yaml:15:80: [warning] line too long (82 > 80 characters) (line-length)
 ```
 
 ```bash
-yaml-lint -f parsable file.yaml
+yamllint -f parsable file.yaml
 ```
 
 ### json
 
 ```bash
-yaml-lint -f json file.yaml other.yaml
+yamllint -f json file.yaml other.yaml
 ```
 
 The CLI writes one JSON array to stdout for all input files. Each diagnostic
@@ -311,14 +311,14 @@ Use this format in lint mode.
 
 ```bash
 # Fail on any errors
-yaml-lint src/
+yamllint src/
 if [ $? -ne 0 ]; then
     echo "Linting failed"
     exit 1
 fi
 
 # Fail on errors AND warnings
-yaml-lint --strict src/
+yamllint --strict src/
 ```
 
 ## Integration
@@ -341,11 +341,11 @@ jobs:
         with:
           toolchain: stable
 
-      - name: Install yaml-lint
-        run: cargo install --git https://github.com/hiromaily/yaml-lint-rs yaml-lint
+      - name: Install yamllint
+        run: cargo install --git https://github.com/hiromaily/yamllint-rs yamllint
 
       - name: Lint YAML files
-        run: yaml-lint --strict .
+        run: yamllint --strict .
 ```
 
 ### Pre-commit Hook
@@ -362,7 +362,7 @@ echo "Running YAML linter..."
 YAML_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(yaml|yml)$')
 
 if [ -n "$YAML_FILES" ]; then
-    yaml-lint $YAML_FILES
+    yamllint $YAML_FILES
     if [ $? -ne 0 ]; then
         echo "YAML linting failed. Fix errors before committing."
         exit 1
@@ -383,16 +383,16 @@ chmod +x .git/hooks/pre-commit
 ```makefile
 .PHONY: lint
 lint:
-	yaml-lint src/
+	yamllint src/
 
 .PHONY: lint-strict
 lint-strict:
-	yaml-lint --strict src/
+	yamllint --strict src/
 
 .PHONY: lint-fix
 lint-fix:
 	@echo "Auto-fix not yet supported. Please fix issues manually."
-	yaml-lint src/
+	yamllint src/
 ```
 
 ### VS Code Integration
@@ -406,10 +406,10 @@ Add to `.vscode/tasks.json`:
     {
       "label": "Lint YAML",
       "type": "shell",
-      "command": "yaml-lint",
+      "command": "yamllint",
       "args": ["${file}"],
       "problemMatcher": {
-        "owner": "yaml-lint",
+        "owner": "yamllint",
         "fileLocation": ["relative", "${workspaceFolder}"],
         "pattern": {
           "regexp": "^(.+):(\\d+):(\\d+):\\s+\\[(error|warning)\\]\\s+(.+)\\s+\\((.+)\\)$",
@@ -428,15 +428,15 @@ Add to `.vscode/tasks.json`:
 
 ## Library Usage
 
-You can use yaml-lint-rs as a library in your Rust projects:
+You can use yamllint-rs as a library in your Rust projects:
 
 ### Add Dependency
 
 ```toml
 [dependencies]
-yaml-lint-core = { path = "../yaml-lint-rs/core" }
+yamllint-core = { path = "../yamllint-rs/core" }
 # or when published:
-# yaml-lint-core = "0.1"
+# yamllint-core = "0.1"
 ```
 
 ### Basic Usage
@@ -515,7 +515,7 @@ registry.register(Box::new(MyRule));
 Use `--list-files` to debug file discovery:
 
 ```bash
-yaml-lint --list-files src/
+yamllint --list-files src/
 ```
 
 ### Permission Errors

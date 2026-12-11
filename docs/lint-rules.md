@@ -1,6 +1,6 @@
 # Linting Rules
 
-This document describes all the linting rules implemented in yaml-lint-rs.
+This document describes all the linting rules implemented in yamllint-rs.
 
 ## Implemented Rules (Phase 1)
 
@@ -547,7 +547,7 @@ An unavailable locale produces a configuration error.
 
 ## Custom Rules
 
-The `yaml-lint-core` library provides a `Rule` trait that you can implement for custom rules:
+The `yamllint-core` library provides a `Rule` trait that you can implement for custom rules:
 
 ```rust
 use yaml_lint_core::{Rule, LintContext, LintProblem, LintLevel, RuleLevel};

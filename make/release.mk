@@ -3,13 +3,13 @@
 # ==============================================================================
 
 # Project metadata
-PROJECT_NAME := yaml-lint
+PROJECT_NAME := yamllint
 VERSION := $(shell grep '^version = ' Cargo.toml | head -1 | sed 's/version = "\(.*\)"/\1/')
 RELEASE_DIR := target/release
 DIST_DIR := dist
 
 # Supported targets for cross-compilation
-TARGETS := x86_64-apple-darwin aarch64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+TARGETS := x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu x86_64-unknown-linux-musl aarch64-unknown-linux-musl riscv64gc-unknown-linux-musl
 
 # ==============================================================================
 # Version Management
@@ -78,10 +78,10 @@ release-build-optimized:
 	CARGO_PROFILE_RELEASE_LTO=true cargo build --release
 
 # Build for specific target
-# Usage: make release-target TARGET=x86_64-apple-darwin
+# Usage: make release-target TARGET=x86_64-unknown-linux-gnu
 .PHONY: release-target
 release-target:
-	@if [ -z "$(TARGET)" ]; then echo "Usage: make release-target TARGET=x86_64-apple-darwin"; exit 1; fi
+	@if [ -z "$(TARGET)" ]; then echo "Usage: make release-target TARGET=x86_64-unknown-linux-gnu"; exit 1; fi
 	cargo build --release --target $(TARGET)
 
 # Build for all supported targets (requires cross or appropriate toolchains)
@@ -107,8 +107,8 @@ dist-package: release-build dist-dir
 	@ARCH=$$(uname -m); \
 	OS=$$(uname -s | tr '[:upper:]' '[:lower:]'); \
 	if [ "$$OS" = "darwin" ]; then \
-		if [ "$$ARCH" = "arm64" ]; then TARGET="aarch64-apple-darwin"; \
-		else TARGET="x86_64-apple-darwin"; fi; \
+		if [ "$$ARCH" = "arm64" ]; then TARGET="aarch64-unknown-linux-gnu"; \
+		else TARGET="x86_64-unknown-linux-gnu"; fi; \
 	else \
 		if [ "$$ARCH" = "aarch64" ]; then TARGET="aarch64-unknown-linux-gnu"; \
 		else TARGET="x86_64-unknown-linux-gnu"; fi; \
@@ -118,10 +118,10 @@ dist-package: release-build dist-dir
 	tar -czvf $(DIST_DIR)/$$ARCHIVE_NAME -C $(RELEASE_DIR) $(PROJECT_NAME)
 
 # Package for specific target
-# Usage: make dist-target TARGET=x86_64-apple-darwin
+# Usage: make dist-target TARGET=x86_64-unknown-linux-gnu
 .PHONY: dist-target
 dist-target: dist-dir
-	@if [ -z "$(TARGET)" ]; then echo "Usage: make dist-target TARGET=x86_64-apple-darwin"; exit 1; fi
+	@if [ -z "$(TARGET)" ]; then echo "Usage: make dist-target TARGET=x86_64-unknown-linux-gnu"; exit 1; fi
 	@if [ ! -f "target/$(TARGET)/release/$(PROJECT_NAME)" ]; then \
 		echo "Binary not found. Building for $(TARGET)..."; \
 		cargo build --release --target $(TARGET); \

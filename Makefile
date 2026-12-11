@@ -1,11 +1,11 @@
 # ==============================================================================
-# yaml-lint-rs Makefile
+# yamllint-ng Makefile
 # ==============================================================================
 #
 # This Makefile includes modular makefiles from the make/ directory:
 #   - make/dev.mk   : Development targets (build, lint, format, etc.)
 #   - make/test.mk  : Testing targets (test, validate-fixtures, etc.)
-#   - make/cli.mk   : CLI usage examples (yaml-lint commands)
+#   - make/cli.mk   : CLI usage examples (yamllint commands)
 #   - make/help.mk  : Help documentation
 #
 # Run 'make help' to see all available targets.

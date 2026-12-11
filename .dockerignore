@@ -1,0 +1,14 @@
+target
+.git
+.github
+openspec
+baseline
+ANALYSIS.md
+BASELINE-AUDIT.md
+tests
+benches
+examples
+docs
+**/*.rs
+**/Cargo.toml
+**/Cargo.lock

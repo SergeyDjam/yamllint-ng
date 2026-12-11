@@ -26,8 +26,9 @@ pub enum ColorMode {
 }
 
 #[derive(Parser)]
-#[command(name = "yaml-lint")]
-#[command(version, about = "A fast YAML linter written in Rust", long_about = None)]
+#[command(name = "yamllint")]
+#[command(version = env!("CARGO_PKG_VERSION"), disable_version_flag = true)]
+#[command(about = "A fast YAML linter written in Rust", long_about = None)]
 struct Cli {
     /// Files or directories to lint
     #[arg(required = true)]
@@ -68,6 +69,14 @@ struct Cli {
     /// Number of parallel jobs (0 = auto-detect based on CPU count)
     #[arg(short = 'j', long, default_value = "0")]
     jobs: usize,
+
+    /// Print version
+    #[arg(short = 'v', long = "version", action = clap::ArgAction::Version)]
+    version: Option<bool>,
+
+    /// Print version (short alias)
+    #[arg(short = 'V', action = clap::ArgAction::Version, hide = true)]
+    version_upper: Option<bool>,
 }
 
 fn main() -> Result<()> {

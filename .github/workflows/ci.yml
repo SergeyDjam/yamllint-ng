@@ -163,18 +163,18 @@ jobs:
         run: cargo build --release
 
       - name: Test binary version
-        run: ./target/release/yaml-lint --version
+        run: ./target/release/yamllint --version
 
       - name: Test binary help
-        run: ./target/release/yaml-lint --help
+        run: ./target/release/yamllint --help
 
       - name: Validate fixtures
         run: |
           echo "=== Testing valid fixtures ==="
-          ./target/release/yaml-lint tests/fixtures/valid/
+          ./target/release/yamllint tests/fixtures/valid/
 
           echo "=== Testing invalid fixtures (should fail) ==="
-          ! ./target/release/yaml-lint tests/fixtures/invalid/
+          ! ./target/release/yamllint tests/fixtures/invalid/
 
   # ===========================================================================
   # Check - Fast check without full build

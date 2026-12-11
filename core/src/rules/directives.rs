@@ -93,7 +93,16 @@ pub(super) fn non_comment_ranges(content: &str) -> Option<Vec<Range<usize>>> {
             .collect()
     });
     let char_count = offsets.as_ref().map_or(content.len(), |map| map.len() - 1);
-    let byte_offset = |index| offsets.as_ref().map_or(index, |map| map[index]);
+    // `Marker::index()` is a character index for non-ASCII input. Keep the
+    // mapping defensive: a scanner edge case must never turn into a panic in
+    // a linter that runs on untrusted repository content.
+    let byte_offset = |index: usize| {
+        offsets.as_ref().map_or(index, |map| {
+            map.get(index)
+                .copied()
+                .unwrap_or_else(|| *map.last().unwrap_or(&content.len()))
+        })
+    };
     // A terminal tab does not make comment boundaries ambiguous. Syntax
     // checking still diagnoses it independently.
     let mut scanner = Scanner::new(content.chars()).allow_terminal_tabs();

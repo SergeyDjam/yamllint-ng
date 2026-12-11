@@ -1,0 +1,122 @@
+## example-2.15
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (2, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-5.10
+  - missing (1, 16, 'error', 'syntax', "syntax error: found character '@' that cannot start any token")
+  + extra   (1, 16, 'error', 'syntax', "syntax error: unexpected character: `@'")
+## example-5.11
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (2, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-5.12
+  - missing (3, 7, 'error', 'syntax', "syntax error: found character '\\t' that cannot start any token")
+## example-5.13
+  - missing (4, 2, 'error', 'syntax', "syntax error: found unknown escape character '\\xa0'")
+  + extra   (1, 1, 'error', 'syntax', 'syntax error: found unknown escape character')
+## example-5.14
+  - missing (2, 5, 'error', 'syntax', "syntax error: found unknown escape character 'c'")
+  + extra   (2, 3, 'error', 'syntax', 'syntax error: found unknown escape character')
+## example-6.1
+  - missing (11, 3, 'error', 'syntax', "syntax error: found character '\\t' that cannot start any token")
+  + extra   (11, 4, 'error', 'indentation', 'wrong indentation: expected 2 but found 3')
+  + extra   (12, 5, 'error', 'indentation', 'wrong indentation: expected 1 but found 4')
+## example-6.15
+  - missing (2, 1, 'error', 'syntax', 'syntax error: found duplicate YAML directive')
+  + extra   (2, 1, 'error', 'syntax', 'syntax error: duplicate version directive')
+  + extra   (3, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-6.17
+  - missing (2, 1, 'error', 'syntax', "syntax error: duplicate tag handle '!'")
+  + extra   (3, 1, 'error', 'syntax', "syntax error: expected '<document start>', but found '<scalar>'")
+## example-6.2
+  - missing (2, 4, 'error', 'syntax', "syntax error: found character '\\t' that cannot start any token")
+  + extra   (3, 5, 'error', 'hyphens', 'too many spaces after hyphen')
+## example-6.27
+  - missing (3, 6, 'error', 'syntax', "syntax error: expected URI, but found ' '")
+  + extra   (3, 3, 'error', 'syntax', 'syntax error: did not find expected tag URI')
+## example-6.3
+  - missing (1, 7, 'error', 'syntax', "syntax error: found character '\\t' that cannot start any token")
+  + extra   (1, 8, 'error', 'colons', 'too many spaces after colon')
+## example-6.6
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (2, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-6.7
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (2, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-7.10
+  - missing (8, 4, 'error', 'colons', 'too many spaces before colon')
+  - missing (8, 5, 'error', 'syntax', "syntax error: expected the node content, but found ':'")
+  - missing (8, 6, 'error', 'indentation', 'cannot infer indentation: unexpected token')
+## example-7.12
+  - missing (4, 1, 'error', 'syntax', "syntax error: found character '\\t' that cannot start any token")
+  + extra   (1, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-7.17
+  - missing (5, 1, 'error', 'syntax', "syntax error: expected the node content, but found ':'")
+## example-7.2
+  - missing (3, 3, 'error', 'syntax', "syntax error: expected ',' or '}', but got '<tag>'")
+  - missing (3, 9, 'error', 'indentation', 'cannot infer indentation: unexpected token')
+## example-7.21
+  - missing (1, 4, 'error', 'brackets', 'too many spaces inside brackets')
+  - missing (2, 4, 'error', 'brackets', 'too many spaces inside brackets')
+  - missing (2, 5, 'error', 'syntax', "syntax error: expected the node content, but found ':'")
+  + extra   (1, 10, 'error', 'brackets', 'too many spaces inside brackets')
+  + extra   (1, 20, 'error', 'braces', 'too many spaces inside braces')
+  + extra   (2, 5, 'error', 'brackets', 'too many spaces inside brackets')
+  + extra   (2, 22, 'error', 'braces', 'too many spaces inside braces')
+## example-7.22
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  - missing (1, 2, 'error', 'brackets', 'too many spaces inside brackets')
+  - missing (2, 5, 'error', 'syntax', "syntax error: expected ',' or ']', but got ':'")
+  - missing (3, 2, 'error', 'indentation', 'wrong indentation: expected 2 but found 1')
+  - missing (3, 39, 'error', 'brackets', 'too many spaces inside brackets')
+  + extra   (2, 5, 'error', 'syntax', "syntax error: illegal placement of ':' indicator")
+## example-7.3
+  - missing (3, 3, 'error', 'syntax', "syntax error: expected the node content, but found ':'")
+## example-8.1
+  + extra   (1, 5, 'warning', 'comments', 'too few spaces before comment: expected 2')
+  + extra   (3, 6, 'warning', 'comments', 'too few spaces before comment: expected 2')
+  + extra   (5, 6, 'warning', 'comments', 'too few spaces before comment: expected 2')
+  + extra   (8, 7, 'warning', 'comments', 'too few spaces before comment: expected 2')
+## example-8.10
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (3, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-8.11
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (3, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-8.12
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (3, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-8.13
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (2, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-8.18
+  - missing (2, 1, 'error', 'syntax', "syntax error: expected <block end>, but found ':'")
+## example-8.21
+  - missing (5, 3, 'error', 'indentation', 'wrong indentation: expected 3 but found 2')
+## example-8.22
+  - missing (4, 2, 'error', 'indentation', 'wrong indentation: expected 2 but found 1')
+## example-8.3
+  - missing (3, 2, 'error', 'syntax', "syntax error: expected <block end>, but found '<scalar>'")
+  - missing (6, 2, 'error', 'indentation', 'wrong indentation: expected 2 but found 1')
+  - missing (8, 2, 'error', 'indentation', 'wrong indentation: expected 2 but found 1')
+  + extra   (3, 2, 'error', 'syntax', 'syntax error: wrongly indented line in block scalar')
+## example-8.5
+  + extra   (6, 2, 'warning', 'comments-indentation', 'comment not indented like content')
+  + extra   (12, 2, 'warning', 'comments-indentation', 'comment not indented like content')
+  + extra   (18, 2, 'warning', 'comments-indentation', 'comment not indented like content')
+## example-8.7
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (2, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-8.8
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (4, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (9, 2, 'warning', 'comments-indentation', 'comment not indented like content')
+## example-8.9
+  - missing (1, 1, 'warning', 'document-start', 'missing document start "---"')
+  + extra   (2, 1, 'warning', 'document-start', 'missing document start "---"')
+## example-9.3
+  - missing (6, 1, 'error', 'syntax', "syntax error: expected '<document start>', but found '<scalar>'")
+  + extra   (7, 1, 'error', 'syntax', "syntax error: expected '<document start>', but found '<scalar>'")
+## example-9.4
+  - missing (3, 3, 'error', 'syntax', "syntax error: expected ',' or '}', but got ':'")
+## example-9.5
+  - missing (3, 2, 'error', 'syntax', "syntax error: expected alphabetic or numeric character, but found '!'")
+  + extra   (5, 2, 'error', 'syntax', 'syntax error: found unexpected non-alphabetical character')
