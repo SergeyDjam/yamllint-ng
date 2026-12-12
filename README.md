@@ -118,3 +118,5 @@ openspec validate establish-yamllint-ng
 
 Паника и release/Docker-контур закрыты. Далее по плану: блочные директивы,
 stdin/CLI parity, encoding/IO, строгая валидация конфига, точный вывод.
+
+1
