@@ -8,7 +8,7 @@
 
 - **Workspace version** 0.4.1
 - **Language** Rust (Edition 2024)
-- **Minimum Rust version** 1.96.1, checked in CI
+- **Minimum Rust version** 1.95.0, checked in CI
 - **Architecture** Cargo workspace with two crates
 - **License** MIT
 - **Author** Hiroki Yasui
@@ -33,7 +33,7 @@ Configuration files support the `default` and `relaxed` presets, per-rule severi
 
 ## Build and Test
 
-Install Rust 1.96 or later from [rustup.rs](https://rustup.rs/), then run these commands from the repository root.
+Install Rust 1.95 or later from [rustup.rs](https://rustup.rs/), then run these commands from the repository root.
 
 ```bash
 cargo build --release
