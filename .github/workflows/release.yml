@@ -92,6 +92,7 @@ jobs:
             -v "$PWD":/home/rust/src \
             -w /home/rust/src \
             -e PCRE2_SYS_STATIC=1 \
+            -e RUSTFLAGS="-C target-feature=+crt-static" \
             "ghcr.io/rust-cross/rust-musl-cross:${{ matrix.musl_image }}" \
             cargo build --release --locked --target "${{ matrix.target }}"
 
