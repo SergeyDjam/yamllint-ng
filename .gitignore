@@ -1,8 +1,8 @@
 # Rust
+# Cargo.lock is committed: this is a binary application, and CI uses --locked.
 /target/
 **/*.rs.bk
 *.pdb
-Cargo.lock
 
 # IDE
 .vscode/

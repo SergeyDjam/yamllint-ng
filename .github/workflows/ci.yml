@@ -100,6 +100,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-check-
 
+      - name: Ensure Cargo.lock is committed
+        run: git ls-files --error-unmatch Cargo.lock
+
       - name: Run cargo check
         run: cargo check --workspace --all-targets --all-features --locked
 

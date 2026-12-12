@@ -98,6 +98,8 @@ Push в ветку запускает только проверки, без ре
 
 ## Разработка
 
+`Cargo.lock` **коммитится** в репозиторий: это бинарное приложение, а CI использует `--locked`.
+
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
@@ -118,5 +120,3 @@ openspec validate establish-yamllint-ng
 
 Паника и release/Docker-контур закрыты. Далее по плану: блочные директивы,
 stdin/CLI parity, encoding/IO, строгая валидация конфига, точный вывод.
-
-1
