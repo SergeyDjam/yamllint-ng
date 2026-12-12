@@ -24,7 +24,7 @@ cargo build --release
 ./target/release/yamllint-ng config.yaml
 ```
 
-Требуется Rust 1.100+. Для кросс-сборок используются `cross-rs` (glibc) и `rust-musl-cross` (static musl).
+Требуется Rust 1.96+. Для кросс-сборок используются `cross-rs` (glibc) и `rust-musl-cross` (static musl).
 
 ## Docker
 
@@ -64,7 +64,7 @@ docker run --rm -v "$PWD:/work" -w /work \
 - `cargo fmt --check`;
 - `cargo clippy -D warnings`;
 - `cargo test` (debug + release);
-- `cargo check` и MSRV 1.100;
+- `cargo check` и MSRV 1.96.1;
 - parity-аудит против yamllint 1.38.0;
 - release-сборка и smoke-тесты бинарника.
 

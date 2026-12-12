@@ -107,15 +107,15 @@ jobs:
         run: cargo check --workspace --all-targets --all-features --locked
 
   msrv:
-    name: MSRV (1.100)
+    name: MSRV (1.96.1)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install Rust 1.100
-        uses: dtolnay/rust-toolchain@1.100
+      - name: Install Rust 1.96.1
+        uses: dtolnay/rust-toolchain@1.96.1
 
       - name: Cache cargo
         uses: actions/cache@v6.1.0

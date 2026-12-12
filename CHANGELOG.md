@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Binary renamed to `yamllint-ng`; `-v`, `-V` and `--version` print the version.
   Release archives also contain `yamllint` and `yaml-lint` symlinks.
+- Lowered MSRV to Rust 1.96.1 (was 1.100), matching available stable CI toolchains.
 - Release workflow builds Linux x86_64/aarch64/riscv64 for glibc and static musl.
 - Added scratch-based Docker image and GHCR/Gitea/Forgejo publishing.
 
